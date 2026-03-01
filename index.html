@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Asesmen SDN 1 Gondang</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-blue: #0284c7;
+            --secondary-blue: #93c5fd;
+            --accent-green: #10b981;
+            --bg-gray: #f3f4f6;
+        }
+
+        body {
+            background-color: var(--bg-gray);
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 450px;
+            height: 100vh;
+            max-height: 850px;
+            background-color: #e5e7eb;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.1);
+            position: relative;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        @media (min-width: 640px) {
+            .app-container {
+                height: 90vh;
+                border-radius: 24px;
+            }
+        }
+
+        .font-sahabat {
+            font-family: 'Montserrat', sans-serif;
+            letter-spacing: 0.1em;
+            background: linear-gradient(to bottom, #1e293b, #334155);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(1px 1px 0px rgba(255,255,255,0.3));
+        }
+
+        .login-card {
+            background-color: var(--secondary-blue);
+            border-radius: 20px;
+            padding: 40px 24px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-masuk {
+            background-color: var(--accent-green);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .btn-masuk:hover {
+            background-color: #059669;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-nav {
+            background-color: var(--primary-blue);
+            border-radius: 12px;
+            color: white;
+            padding: 12px 24px;
+            font-weight: 600;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .option-item {
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 2px solid transparent;
+            background-color: rgba(255, 255, 255, 0.8);
+        }
+
+        .selected-option {
+            background-color: #dbeafe !important;
+            border-color: #3b82f6 !important;
+            transform: translateX(8px);
+        }
+
+        #loading-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(4px);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            color: white;
+        }
+
+        .input-field {
+            background-color: var(--primary-blue);
+            color: white;
+            text-align: center;
+            font-weight: bold;
+            padding: 14px;
+            border-radius: 12px;
+            width: 100%;
+            border: 2px solid transparent;
+            outline: none;
+        }
+
+        .input-field::placeholder { color: rgba(255,255,255,0.7); }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            padding: 20px;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container p-6" id="app">
+    <!-- Overlay Loading saat Kirim Data -->
+    <div id="loading-overlay">
+        <div class="animate-spin rounded-full h-14 w-14 border-4 border-blue-400 border-t-transparent mb-4"></div>
+        <p class="font-bold text-lg">Mengirim Jawaban...</p>
+    </div>
+
+    <!-- Screen 1: Login Siswa -->
+    <div id="login-screen" class="flex flex-col items-center">
+        <div class="mt-8 mb-6">
+            <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiUAgnz3M-C0b4aP4NCccOVpRTBjimetBgZhyphenhyphenkGcMIcG3YY7RhacnjOZFFonylLQGbQ0LQHR7n4cOk7XN8mDb9YmRrXgJi5q7yZCEEKpQ4CYuB9WaZLCNw35_qVPvcRTizOMvZXsYVqmAOSfxDv9bUmpB9z_-2G3ecR_C1CONgsQ5-5U5NA2B9rpU4zfJnZ/w200-h200/sdn%20gng%201.png" alt="Logo SDN 1 Gondang" class="w-28 h-28 object-contain">
+        </div>
+
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-gray-900 leading-tight uppercase">Selamat Datang</h1>
+            <h2 class="text-5xl font-black mb-2 font-sahabat uppercase">Sahabat</h2>
+            <p class="text-[11px] text-gray-600 font-medium tracking-widest uppercase">
+                Sistem Asesmen Hasil Amanah Berprestasi Akurat & Terpercaya
+            </p>
+        </div>
+
+        <div class="w-full login-card">
+            <div class="space-y-4">
+                <input type="text" id="name" placeholder="NAMA LENGKAP" class="input-field uppercase">
+                <input type="number" id="absen" placeholder="NOMOR ABSEN" class="input-field">
+                <button onclick="startExam()" class="w-full py-4 mt-4 rounded-xl btn-masuk text-white font-bold text-lg shadow-lg uppercase">
+                    Mulai Ujian
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Screen 2: Area Ujian -->
+    <div id="exam-screen" class="hidden flex flex-col h-full">
+        <div class="w-full bg-gray-300 rounded-full h-2 mb-6">
+            <div id="progress-bar" class="bg-blue-600 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+
+        <div class="flex justify-between items-center mb-6">
+            <span class="bg-blue-600 text-white px-4 py-1 rounded-full text-xs font-bold uppercase">
+                Soal <span id="current-number">1</span> / <span id="total-questions">0</span>
+            </span>
+            <span id="timer" class="text-gray-700 font-mono font-bold text-sm bg-white px-3 py-1 rounded-lg shadow-sm">00:00</span>
+        </div>
+        
+        <div class="flex-grow">
+            <div class="bg-white rounded-2xl p-6 shadow-sm mb-6 border-b-4 border-blue-200">
+                <p id="question-text" class="text-lg font-bold text-gray-800 leading-snug">Memuat soal...</p>
+            </div>
+            <div id="options-container" class="space-y-3"></div>
+        </div>
+
+        <div class="flex justify-between items-center mt-8 pb-6 gap-4">
+            <button onclick="prevQuestion()" id="prev-btn" class="btn-nav flex-1 opacity-50" disabled>Sebelumnya</button>
+            <button onclick="handleNext()" class="btn-nav flex-1" id="next-btn">Selanjutnya</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Konfirmasi Selesai -->
+<div id="confirm-modal" class="modal-overlay">
+    <div class="modal-content">
+        <h3 class="text-xl font-bold mb-2">Selesai Ujian?</h3>
+        <p class="text-gray-600 mb-6">Kirim jawaban sekarang untuk melihat hasil.</p>
+        <div class="flex gap-3">
+            <button onclick="hideConfirm()" class="flex-1 py-3 border-2 border-gray-200 rounded-xl font-bold text-gray-500">Batal</button>
+            <button onclick="finishExam()" class="flex-1 py-3 bg-green-500 text-white rounded-xl font-bold shadow-lg">Kirim</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    /**
+     * URL Web App Google Apps Script Anda sudah terpasang.
+     */
+    const scriptURL = 'https://script.google.com/macros/s/AKfycbz1sq6Ks2rC3lIdcA3i9TRLPebUdny0st73zmcZXI7HVVSZ63hxJWsz3_rVOH3L0gdO/exec'; 
+
+    // Daftar Soal Ujian
+const questions = [
+  // --- PENGERTIAN & SUDUT SIKU-SIKU (1-8) ---
+  { 
+    id: 1, 
+    text: "Dua sinar garis yang bertemu pada satu titik pangkal yang sama akan membentuk ....", 
+    options: [{id:'A', text:'Garis lurus'}, {id:'B', text:'Sudut'}, {id:'C', text:'Bidang'}, {id:'D', text:'Titik sudut'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 2, 
+    text: "Sebuah sudut yang besarnya tepat seperempat dari satu putaran penuh disebut sudut ....", 
+    options: [{id:'A', text:'Lancip'}, {id:'B', text:'Tumpul'}, {id:'C', text:'Siku-siku'}, {id:'D', text:'Lurus'}], 
+    correct: 'C' 
+  },
+  { 
+    id: 3, 
+    text: "Di antara benda berikut, yang memiliki sudut siku-siku pada setiap pojoknya adalah ....", 
+    options: [{id:'A', text:'Permukaan bola'}, {id:'B', text:'Ujung pensil'}, {id:'C', text:'Buku tulis'}, {id:'D', text:'Caping gunung'}], 
+    correct: 'C' 
+  },
+  { 
+    id: 4, 
+    text: "Jika dua buah sudut siku-siku digabungkan tanpa celah, maka akan membentuk sudut ....", 
+    options: [{id:'A', text:'Refleks'}, {id:'B', text:'Lurus'}, {id:'C', text:'Satu putaran'}, {id:'D', text:'Lancip'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 5, 
+    text: "Jarum jam yang menunjukkan pukul 09.00 tepat membentuk sudut ....", 
+    options: [{id:'A', text:'30°'}, {id:'B', text:'45°'}, {id:'C', text:'90°'}, {id:'D', text:'120°'}], 
+    correct: 'C' 
+  },
+  { 
+    id: 6, 
+    text: "Manakah pernyataan yang benar tentang sudut siku-siku?", 
+    options: [{id:'A', text:'Lebih besar dari sudut tumpul'}, {id:'B', text:'Sama dengan 1/2 sudut lurus'}, {id:'C', text:'Lebih kecil dari sudut lancip'}, {id:'D', text:'Besarnya 180°'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 7, 
+    text: "Huruf kapital yang memiliki tepat dua sudut siku-siku adalah ....", 
+    options: [{id:'A', text:'L'}, {id:'B', text:'T'}, {id:'C', text:'H'}, {id:'D', text:'E'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 8, 
+    text: "Bangun datar yang memiliki empat sudut siku-siku adalah ....", 
+    options: [{id:'A', text:'Belah ketupat'}, {id:'B', text:'Layang-layang'}, {id:'C', text:'Persegi panjang'}, {id:'D', text:'Trapesium'}], 
+    correct: 'C' 
+  },
+
+  // --- MENGUKUR & MEMBANDINGKAN SUDUT (9-18) ---
+  { 
+    id: 9, 
+    text: "Alat baku yang digunakan untuk mengukur besar sudut secara akurat adalah ....", 
+    options: [{id:'A', text:'Jangka'}, {id:'B', text:'Penggaris busur'}, {id:'C', text:'Meteran'}, {id:'D', text:'Stopwatch'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 10, 
+    text: "Sudut A besarnya 45° dan Sudut B besarnya 1/3 dari sudut lurus. Pernyataan yang benar adalah ....", 
+    options: [{id:'A', text:'A > B'}, {id:'B', text:'A < B'}, {id:'C', text:'A = B'}, {id:'D', text:'A dua kali B'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 11, 
+    text: "Sebuah sudut besarnya 120°. Sudut ini termasuk jenis sudut ....", 
+    options: [{id:'A', text:'Lancip'}, {id:'B', text:'Siku-siku'}, {id:'C', text:'Tumpul'}, {id:'D', text:'Refleks'}], 
+    correct: 'C' 
+  },
+  { 
+    id: 12, 
+    text: "Jika sudut lancip dibandingkan dengan sudut tumpul, maka ....", 
+    options: [{id:'A', text:'Sudut lancip selalu lebih besar'}, {id:'B', text:'Keduanya sama besar'}, {id:'C', text:'Sudut tumpul selalu lebih besar'}, {id:'D', text:'Sudut lancip minimal 91°'}], 
+    correct: 'C' 
+  },
+  { 
+    id: 13, 
+    text: "Urutan sudut dari yang terkecil adalah ....", 
+    options: [{id:'A', text:'Siku-siku, Lancip, Tumpul'}, {id:'B', text:'Lancip, Siku-siku, Tumpul'}, {id:'C', text:'Tumpul, Siku-siku, Lancip'}, {id:'D', text:'Lancip, Tumpul, Siku-siku'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 14, 
+    text: "Sudut yang besarnya antara 90° dan 180° disebut sudut ....", 
+    options: [{id:'A', text:'Lancip'}, {id:'B', text:'Siku-siku'}, {id:'C', text:'Tumpul'}, {id:'D', text:'Lurus'}], 
+    correct: 'C' 
+  },
+  { 
+    id: 15, 
+    text: "Hasil pengukuran sudut pada segitiga sama sisi adalah ....", 
+    options: [{id:'A', text:'Semua 90°'}, {id:'B', text:'Semua 45°'}, {id:'C', text:'Semua 60°'}, {id:'D', text:'Berbeda-beda'}], 
+    correct: 'C' 
+  },
+  { 
+    id: 16, 
+    text: "Jika sudut X = 75° dan sudut Y adalah sudut siku-siku, selisih keduanya adalah ....", 
+    options: [{id:'A', text:'15°'}, {id:'B', text:'25°'}, {id:'C', text:'105°'}, {id:'D', text:'165°'}], 
+    correct: 'A' 
+  },
+  { 
+    id: 17, 
+    text: "Besar sudut satu putaran penuh sama dengan .... kali sudut siku-siku.", 
+    options: [{id:'A', text:'2'}, {id:'B', text:'3'}, {id:'C', text:'4'}, {id:'D', text:'8'}], 
+    correct: 'C' 
+  },
+  { 
+    id: 18, 
+    text: "Sudut yang dibentuk oleh atap rumah yang landai biasanya merupakan sudut ....", 
+    options: [{id:'A', text:'Siku-siku'}, {id:'B', text:'Lancip'}, {id:'C', text:'Tumpul'}, {id:'D', text:'Lurus'}], 
+    correct: 'C' 
+  },
+
+  // --- MELUKIS SUDUT (19-25) ---
+  { 
+    id: 19, 
+    text: "Langkah pertama yang benar dalam melukis sudut menggunakan busur derajat adalah ....", 
+    options: [{id:'A', text:'Menentukan titik pusat busur'}, {id:'B', text:'Membuat garis lurus sebagai kaki sudut'}, {id:'C', text:'Menandai angka pada busur'}, {id:'D', text:'Menghubungkan dua garis'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 20, 
+    text: "Saat melukis sudut 60°, titik pusat busur derajat harus diletakkan tepat di ....", 
+    options: [{id:'A', text:'Tengah garis'}, {id:'B', text:'Salah satu ujung garis (titik sudut)'}, {id:'C', text:'Atas garis'}, {id:'D', text:'Luar garis'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 21, 
+    text: "Garis alas busur derajat (garis 0°) harus berhimpit dengan ....", 
+    options: [{id:'A', text:'Titik sudut'}, {id:'B', text:'Kaki sudut pertama'}, {id:'C', text:'Angka 90°'}, {id:'D', text:'Tepi buku'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 22, 
+    text: "Jika kita ingin melukis sudut tumpul, maka tanda titik harus diletakkan pada angka ....", 
+    options: [{id:'A', text:'Kurang dari 90°'}, {id:'B', text:'Tepat 90°'}, {id:'C', text:'Lebih dari 90°'}, {id:'D', text:'Tepat 0°'}], 
+    correct: 'C' 
+  },
+  { 
+    id: 23, 
+    text: "Dalam melukis sudut, fungsi penggaris setelah menandai derajat pada busur adalah ....", 
+    options: [{id:'A', text:'Mengukur panjang garis'}, {id:'B', text:'Menghubungkan titik sudut dengan tanda derajat'}, {id:'C', text:'Menghapus garis'}, {id:'D', text:'Memutar busur'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 24, 
+    text: "Untuk melukis sudut 150°, kita menggunakan skala busur yang dimulai dari angka ....", 
+    options: [{id:'A', text:'90'}, {id:'B', text:'0'}, {id:'C', text:'180'}, {id:'D', text:'45'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 25, 
+    text: "Kesalahan umum saat melukis sudut adalah ....", 
+    options: [{id:'A', text:'Menggunakan pensil runcing'}, {id:'B', text:'Garis 0° busur tidak lurus dengan kaki sudut'}, {id:'C', text:'Menggunakan busur plastik'}, {id:'D', text:'Membuat garis yang panjang'}], 
+    correct: 'B' 
+  },
+
+  // --- CIRI-CIRI SEGITIGA (26-38) ---
+  { 
+    id: 26, 
+    text: "Segitiga yang ketiga sisinya sama panjang disebut segitiga ....", 
+    options: [{id:'A', text:'Siku-siku'}, {id:'B', text:'Sama kaki'}, {id:'C', text:'Sama sisi'}, {id:'D', text:'Sembarang'}], 
+    correct: 'C' 
+  },
+  { 
+    id: 27, 
+    text: "Pernyataan: (1) Memiliki 2 sisi sama panjang, (2) Memiliki 2 sudut sama besar. Ini ciri segitiga ....", 
+    options: [{id:'A', text:'Sama sisi'}, {id:'B', text:'Sama kaki'}, {id:'C', text:'Siku-siku'}, {id:'D', text:'Sembarang'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 28, 
+    text: "Sebuah segitiga memiliki sudut 90°, 45°, dan 45°. Berdasarkan sudutnya, ini disebut segitiga ....", 
+    options: [{id:'A', text:'Lancip'}, {id:'B', text:'Tumpul'}, {id:'C', text:'Siku-siku'}, {id:'D', text:'Sama sisi'}], 
+    correct: 'C' 
+  },
+  { 
+    id: 29, 
+    text: "Total jumlah seluruh sudut dalam segitiga apa pun adalah ....", 
+    options: [{id:'A', text:'90°'}, {id:'B', text:'180°'}, {id:'C', text:'270°'}, {id:'D', text:'360°'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 30, 
+    text: "Mungkinkah sebuah segitiga memiliki dua sudut siku-siku? Mengapa?", 
+    options: [{id:'A', text:'Mungkin, agar jadi persegi'}, {id:'B', text:'Tidak mungkin, karena jumlah sudut akan melebihi 180°'}, {id:'C', text:'Mungkin, pada segitiga sama kaki'}, {id:'D', text:'Tidak mungkin, karena segitiga hanya punya 3 sisi'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 31, 
+    text: "Segitiga yang salah satu sudutnya lebih besar dari 90° disebut segitiga ....", 
+    options: [{id:'A', text:'Siku-siku'}, {id:'B', text:'Lancip'}, {id:'C', text:'Tumpul'}, {id:'D', text:'Sama kaki'}], 
+    correct: 'C' 
+  },
+  { 
+    id: 32, 
+    text: "Persamaan antara segitiga sama sisi dan segitiga sama kaki adalah ....", 
+    options: [{id:'A', text:'Semua sudutnya 60°'}, {id:'B', text:'Memiliki minimal dua sisi yang sama panjang'}, {id:'C', text:'Tidak memiliki simetri lipat'}, {id:'D', text:'Salah satu sudutnya pasti siku-siku'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 33, 
+    text: "Segitiga sembarang adalah segitiga yang ....", 
+    options: [{id:'A', text:'Ketiga sisinya tidak ada yang sama panjang'}, {id:'B', text:'Ketiga sudutnya sama besar'}, {id:'C', text:'Memiliki satu sudut tumpul'}, {id:'D', text:'Memiliki dua sisi sejajar'}], 
+    correct: 'A' 
+  },
+  { 
+    id: 34, 
+    text: "Jika alas segitiga sama kaki adalah 10 cm dan kelilingnya 30 cm, panjang sisi kakinya adalah ....", 
+    options: [{id:'A', text:'10 cm'}, {id:'B', text:'15 cm'}, {id:'C', text:'20 cm'}, {id:'D', text:'25 cm'}], 
+    correct: 'A' 
+  },
+  { 
+    id: 35, 
+    text: "Ciri khas segitiga siku-siku sama kaki adalah memiliki dua sudut yang besarnya ....", 
+    options: [{id:'A', text:'30°'}, {id:'B', text:'45°'}, {id:'C', text:'60°'}, {id:'D', text:'90°'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 36, 
+    text: "Segitiga lancip adalah segitiga yang ....", 
+    options: [{id:'A', text:'Salah satu sudutnya lancip'}, {id:'B', text:'Ketiga sudutnya lancip'}, {id:'C', text:'Dua sudutnya siku-siku'}, {id:'D', text:'Sisi-sisinya sama panjang'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 37, 
+    text: "Pada segitiga sama sisi, jumlah simetri lipatnya ada ....", 
+    options: [{id:'A', text:'1'}, {id:'B', text:'2'}, {id:'C', text:'3'}, {id:'D', text:'0'}], 
+    correct: 'C' 
+  },
+  { 
+    id: 38, 
+    text: "Manakah yang merupakan kelompok panjang sisi yang dapat membentuk segitiga?", 
+    options: [{id:'A', text:'2cm, 2cm, 5cm'}, {id:'B', text:'3cm, 4cm, 5cm'}, {id:'C', text:'1cm, 2cm, 3cm'}, {id:'D', text:'5cm, 5cm, 12cm'}], 
+    correct: 'B' 
+  },
+
+  // --- CIRI-CIRI SEGIEMPAT (39-50) ---
+  { 
+    id: 39, 
+    text: "Segiempat yang memiliki dua pasang sisi sejajar dan empat sudut siku-siku adalah ....", 
+    options: [{id:'A', text:'Trapesium'}, {id:'B', text:'Jajargenjang'}, {id:'C', text:'Persegi panjang'}, {id:'D', text:'Layang-layang'}], 
+    correct: 'C' 
+  },
+  { 
+    id: 40, 
+    text: "Perbedaan utama antara persegi dan belah ketupat adalah ....", 
+    options: [{id:'A', text:'Panjang sisinya'}, {id:'B', text:'Besar sudut-sudutnya'}, {id:'C', text:'Jumlah sisinya'}, {id:'D', text:'Jumlah sudutnya'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 41, 
+    text: "Segiempat yang hanya memiliki sepasang sisi sejajar disebut ....", 
+    options: [{id:'A', text:'Jajargenjang'}, {id:'B', text:'Trapesium'}, {id:'C', text:'Belah ketupat'}, {id:'D', text:'Persegi'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 42, 
+    text: "Pernyataan yang salah tentang jajargenjang adalah ....", 
+    options: [{id:'A', text:'Sisi yang berhadapan sama panjang'}, {id:'B', text:'Sudut yang berhadapan sama besar'}, {id:'C', text:'Memiliki empat sudut siku-siku'}, {id:'D', text:'Memiliki dua pasang sisi sejajar'}], 
+    correct: 'C' 
+  },
+  { 
+    id: 43, 
+    text: "Segiempat yang diagonalnya saling tegak lurus tetapi panjang diagonalnya berbeda adalah ....", 
+    options: [{id:'A', text:'Persegi'}, {id:'B', text:'Persegi panjang'}, {id:'C', text:'Layang-layang'}, {id:'D', text:'Trapesium'}], 
+    correct: 'C' 
+  },
+  { 
+    id: 44, 
+    text: "Jumlah seluruh sudut pada bangun segiempat adalah ....", 
+    options: [{id:'A', text:'180°'}, {id:'B', text:'270°'}, {id:'C', text:'360°'}, {id:'D', text:'540°'}], 
+    correct: 'C' 
+  },
+  { 
+    id: 45, 
+    text: "Persegi merupakan bentuk khusus dari jajargenjang yang memiliki ....", 
+    options: [{id:'A', text:'Sisi tidak sama panjang'}, {id:'B', text:'Sudut siku-siku dan semua sisi sama panjang'}, {id:'C', text:'Hanya dua sudut siku-siku'}, {id:'D', text:'Satu pasang sisi sejajar'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 46, 
+    text: "Bangun datar yang memiliki ciri 'sisi berhadapan sejajar, sudut berhadapan sama besar, tidak punya simetri lipat' adalah ....", 
+    options: [{id:'A', text:'Persegi panjang'}, {id:'B', text:'Belah ketupat'}, {id:'C', text:'Jajargenjang'}, {id:'D', text:'Trapesium sama kaki'}], 
+    correct: 'C' 
+  },
+  { 
+    id: 47, 
+    text: "Trapesium yang memiliki dua sudut siku-siku disebut trapesium ....", 
+    options: [{id:'A', text:'Sama kaki'}, {id:'B', text:'Siku-siku'}, {id:'C', text:'Sembarang'}, {id:'D', text:'Lancip'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 48, 
+    text: "Diagonal persegi panjang memiliki sifat ....", 
+    options: [{id:'A', text:'Sama panjang dan saling membagi dua sama besar'}, {id:'B', text:'Saling tegak lurus'}, {id:'C', text:'Panjangnya berbeda'}, {id:'D', text:'Hanya satu yang membagi dua'}], 
+    correct: 'A' 
+  },
+  { 
+    id: 49, 
+    text: "Berapa banyak sepasang sisi sejajar pada bangun belah ketupat?", 
+    options: [{id:'A', text:'1 pasang'}, {id:'B', text:'2 pasang'}, {id:'C', text:'3 pasang'}, {id:'D', text:'Tidak ada'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 50, 
+    text: "Di antara segiempat berikut, manakah yang selalu memiliki semua sisi sama panjang?", 
+    options: [{id:'A', text:'Persegi panjang dan Jajargenjang'}, {id:'B', text:'Persegi dan Belah ketupat'}, {id:'C', text:'Trapesium dan Layang-layang'}, {id:'D', text:'Persegi dan Persegi panjang'}], 
+    correct: 'B' 
+  }    ];
+
+    let currentQuestionIndex = 0;
+    let userAnswers = {};
+    let userData = { name: '', absen: '' };
+    let startTime;
+    let timerInterval;
+
+    function startExam() {
+        userData.name = document.getElementById('name').value.trim();
+        userData.absen = document.getElementById('absen').value.trim();
+
+        if (!userData.name || !userData.absen) {
+            alert("Harap masukkan Nama dan No Absen!");
+            return;
+        }
+
+        document.getElementById('login-screen').classList.add('hidden');
+        document.getElementById('exam-screen').classList.remove('hidden');
+        document.getElementById('total-questions').innerText = questions.length;
+        
+        startTime = new Date();
+        timerInterval = setInterval(updateTimer, 1000);
+        renderQuestion();
+    }
+
+    function updateTimer() {
+        const diff = Math.floor((new Date() - startTime) / 1000);
+        const m = Math.floor(diff / 60).toString().padStart(2, '0');
+        const s = (diff % 60).toString().padStart(2, '0');
+        document.getElementById('timer').innerText = `${m}:${s}`;
+    }
+
+    function renderQuestion() {
+        const q = questions[currentQuestionIndex];
+        document.getElementById('current-number').innerText = currentQuestionIndex + 1;
+        document.getElementById('question-text').innerText = q.text;
+        document.getElementById('progress-bar').style.width = `${((currentQuestionIndex + 1) / questions.length) * 100}%`;
+
+        const container = document.getElementById('options-container');
+        container.innerHTML = '';
+        q.options.forEach(opt => {
+            const isSelected = userAnswers[currentQuestionIndex] === opt.id;
+            const div = document.createElement('div');
+            div.className = `option-item p-4 rounded-xl font-semibold flex items-center shadow-sm ${isSelected ? 'selected-option' : ''}`;
+            div.innerHTML = `
+                <div class="w-8 h-8 rounded-full flex items-center justify-center mr-4 ${isSelected ? 'bg-blue-600 text-white' : 'bg-gray-100 text-blue-600'}">
+                    ${opt.id}
+                </div>
+                <span>${opt.text}</span>
+            `;
+            div.onclick = () => { 
+                userAnswers[currentQuestionIndex] = opt.id; 
+                renderQuestion(); 
+            };
+            container.appendChild(div);
+        });
+
+        document.getElementById('prev-btn').disabled = currentQuestionIndex === 0;
+        document.getElementById('prev-btn').style.opacity = currentQuestionIndex === 0 ? '0.5' : '1';
+        document.getElementById('next-btn').innerText = currentQuestionIndex === questions.length - 1 ? "Selesai" : "Selanjutnya";
+    }
+
+    function handleNext() {
+        if (currentQuestionIndex < questions.length - 1) {
+            currentQuestionIndex++;
+            renderQuestion();
+        } else {
+            document.getElementById('confirm-modal').style.display = 'flex';
+        }
+    }
+
+    function prevQuestion() {
+        if (currentQuestionIndex > 0) {
+            currentQuestionIndex--;
+            renderQuestion();
+        }
+    }
+
+    function hideConfirm() { 
+        document.getElementById('confirm-modal').style.display = 'none'; 
+    }
+
+    async function finishExam() {
+        hideConfirm();
+        clearInterval(timerInterval);
+        document.getElementById('loading-overlay').style.display = 'flex';
+
+        let scoreCount = 0;
+        questions.forEach((q, i) => { 
+            if (userAnswers[i] === q.correct) scoreCount++; 
+        });
+        const finalScore = Math.round((scoreCount / questions.length) * 100);
+
+        const payload = new URLSearchParams();
+        payload.append('timestamp', new Date().toLocaleString('id-ID'));
+        payload.append('nama', userData.name);
+        payload.append('absen', userData.absen);
+        payload.append('skor', finalScore);
+        payload.append('durasi', document.getElementById('timer').innerText);
+        payload.append('jawaban', JSON.stringify(userAnswers));
+
+        try {
+            await fetch(scriptURL, { 
+                method: 'POST', 
+                mode: 'no-cors', 
+                body: payload 
+            });
+            showResult(finalScore, scoreCount);
+        } catch (e) {
+            console.error("Gagal mengirim data:", e);
+            showResult(finalScore, scoreCount);
+        } finally {
+            document.getElementById('loading-overlay').style.display = 'none';
+        }
+    }
+
+    function showResult(score, correctCount) {
+        document.getElementById('exam-screen').innerHTML = `
+            <div class="flex flex-col items-center justify-center text-center h-full py-10">
+                <h1 class="text-3xl font-black mb-2 uppercase">Hasil Ujian</h1>
+                <p class="text-gray-600 mb-8">${userData.name} (Absen: ${userData.absen})</p>
+                <div class="text-8xl font-black text-blue-600 mb-8">${score}</div>
+                <div class="bg-white rounded-2xl p-6 w-full shadow-sm border space-y-2 mb-8">
+                    <div class="flex justify-between"><span>Benar:</span><span class="font-bold text-green-600">${correctCount}</span></div>
+                    <div class="flex justify-between"><span>Salah:</span><span class="font-bold text-red-500">${questions.length - correctCount}</span></div>
+                    <div class="flex justify-between"><span>Waktu:</span><span class="font-bold">${document.getElementById('timer').innerText}</span></div>
+                </div>
+                <button onclick="location.reload()" class="btn-nav w-full py-4 text-lg uppercase shadow-lg">Kembali ke Awal</button>
+            </div>
+        `;
+    }
+</script>
+</body>
+</html>
